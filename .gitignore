@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Env / secrets
+.env
+.env.*
+*.env
+
+# Build output
+dist/
+build/
+
+# Vite / React
+.vite/
+.react-router/
+
+# Prisma local cache
+.prisma/
+
+# Prisma generated client
+src/generated/prisma/
+
+# Logs
+*.log
+logs/
+
+# Editor / IDE
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Misc
+.cache/
+.tmp/
+test.js

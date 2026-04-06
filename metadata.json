@@ -1,0 +1,5 @@
+{
+  "name": "Chord Studio",
+  "description": "AI-powered guitar chord transcriber from audio files.",
+  "requestFramePermissions": []
+}

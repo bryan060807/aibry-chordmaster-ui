@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model songs {
+  id              String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  track_title     String
+  musical_key     String?   @db.VarChar(10)
+  bpm             Int?
+  chord_sheet_pro String
+  chord_sheet_beg String
+  file_size_mb    Decimal?  @db.Decimal(5, 2)
+  created_at      DateTime? @default(now()) @db.Timestamptz(6)
+  last_accessed   DateTime? @default(now()) @db.Timestamptz(6)
+  project_tag     String?   @default("AIBRY_ChordMaster")
+
+  @@index([track_title], map: "idx_songs_title")
+}

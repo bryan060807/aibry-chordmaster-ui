@@ -1,111 +1,101 @@
-<div align="center">
-<img width="1200" height="475" alt="AIBRY_ChordMaster_Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+# AIBRY ChordMaster UI
 
-# AIBRY // CHORDMASTER
-**Industrial-Grade Audio Deconstruction & Trap-Metal Transcription**
-</div>
+Vite React frontend for ChordMaster. The browser talks to the separate ChordMaster API; PostgreSQL stays on Fedora.
 
----
+## Runtime
 
-## 🛠 Project Architecture
-This system operates as a distributed production environment:
-* **Frontend/Backend:** Node.js & React running on Windows Workstation.
-* **Database:** PostgreSQL 18 running via Podman on Fedora (HP 2000 Garage Server).
-* **AI Engine:** Gemini 3.1 Pro via Google Generative AI.
+- Node.js 20.19 or newer
+- npm
+- Development UI port: `5173`
+- Production static UI port: `3200`
+- Local API port on Windows: `3002`
 
-## ⚡ Quick Start
+## Environment
 
-### 1. Prerequisites
-* **Node.js** (Windows Workstation).
-* **Podman/Docker** (Fedora Garage Server).
-* **SSH Access** to `192.168.1.187`.
-
-### 2. Environment Configuration
-Consolidate all settings into a single `.env` file on your Windows machine. **Do not use .env.local** to avoid IP mapping conflicts.
+Copy `.env.example` to `.env` before building or running the UI.
 
 ```env
-# API Keys
-GEMINI_API_KEY=your_key_here
+VITE_CHORDMASTER_API_URL=http://localhost:3002
+GEMINI_API_KEY=
+```
 
-# Infrastructure (Targeting Garage Server .187)
-DATABASE_URL="postgresql://postgres:aibry@192.168.1.187:5432/chordmaster"
-APP_URL=http://localhost:5173/
-PORT=3001
+The browser bundle never uses `DATABASE_URL`, `pg`, or direct PostgreSQL connections. Keep database credentials in `chordmaster-api` only.
 
-    Query successful
+`GEMINI_API_KEY` is optional, but if you want the restored browser-side audio transcription flow you must have it present when the UI bundle is built or started in development.
 
-Gemini said
+## API Target Selection
 
-This is the final, industrial-strength README.md for the AIBRY ChordMaster ecosystem. It has been updated to reflect the multi-device setup involving your Windows workstation and the HP 2000 Garage Server.
-Updated README.md
-Markdown
+`src/lib/auth.ts` centralizes all browser API calls. It reads `import.meta.env.VITE_CHORDMASTER_API_URL` and behaves as follows:
 
-<div align="center">
-<img width="1200" height="475" alt="AIBRY_ChordMaster_Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+- Development: defaults to `http://localhost:3002`
+- Production build with `VITE_CHORDMASTER_API_URL` unset: warns and defaults to `https://api-chordmaster.aibry.shop`
+- Production build with `VITE_CHORDMASTER_API_URL` set to `localhost` or `127.0.0.1`: fails during `npm run build` unless you also set `ALLOW_LOCALHOST_API_BUILD=true`
+- Optional same-origin ingress: set `VITE_CHORDMASTER_API_URL=/api` only if nginx or Cloudflare already proxies `/api` to `chordmaster-api`
 
-# AIBRY // CHORDMASTER
-**Industrial-Grade Audio Deconstruction & Trap-Metal Transcription**
-</div>
+Because this is a Vite app, that value is baked into the browser bundle when you build. The PM2-managed `static-server.js` process does not rewrite it at runtime, so a PM2 restart by itself does not change which backend the browser will call.
 
----
+- Local development on the Windows host: `http://localhost:3002`
+- Windows same-host PM2 UI at `http://localhost:3200`: `http://localhost:3002`
+- Public UI at `https://chordmaster.aibry.shop`: `https://api-chordmaster.aibry.shop`
+- Same-origin `/api`: supported only if external routing already exists
 
-## 🛠 Project Architecture
-This system operates as a distributed production environment:
-* **Frontend/Backend:** Node.js & React running on Windows Workstation.
-* **Database:** PostgreSQL 18 running via Podman on Fedora (HP 2000 Garage Server).
-* **AI Engine:** Gemini 3.1 Pro via Google Generative AI.
+PowerShell examples:
 
-## ⚡ Quick Start
+```powershell
+# Public Cloudflare / HTTPS build
+$env:VITE_CHORDMASTER_API_URL = 'https://api-chordmaster.aibry.shop'
+npm run build
 
-### 1. Prerequisites
-* **Node.js** (Windows Workstation).
-* **Podman/Docker** (Fedora Garage Server).
-* **SSH Access** to `192.168.1.187`.
+# Same-host Windows PM2 build
+$env:VITE_CHORDMASTER_API_URL = 'http://localhost:3002'
+$env:ALLOW_LOCALHOST_API_BUILD = 'true'
+npm run build
 
+# Same-origin ingress build
+$env:VITE_CHORDMASTER_API_URL = '/api'
+npm run build
+```
 
-### 2. Environment Configuration
-Consolidate all settings into a single `.env` file on your Windows machine. **Do not use .env.local** to avoid IP mapping conflicts.
+If you change `VITE_CHORDMASTER_API_URL`, rebuild the UI. A PM2 restart is only needed if the server process itself changes; it is not enough to change a baked browser API target.
 
-```env
-# API Keys
-GEMINI_API_KEY=your_key_here
+## Development Startup
 
-# Infrastructure (Targeting Garage Server .187)
-DATABASE_URL="postgresql://postgres:aibry@192.168.1.187:5432/chordmaster"
-APP_URL=http://localhost:5173/
-PORT=3001
-
-
-### 3. Initialize the Garage Engine (Fedora)
-
-Access the HP 2000 via SSH and run the AIBRY start alias:
-
-ssh aibry@192.168.1.187
-start-db
-
-
-### 4. Launch Local Services (Windows)
-
-# Install dependencies
+```powershell
+cd C:\Users\bryan\aibry\projects\aibry-chordmaster-ui
 npm install
-
-# Push schema to Garage Database
-npx prisma generate
-npx prisma db push
-
-# Start the Proxy & Frontend
-node server.js
 npm run dev
+```
 
+Open `http://localhost:5173`.
 
-🎸 Features
+## Production-Style Static Startup
 
-    Metal-Optimized AI: Prompt-engineered to identify power chords (5 chords) and dissonant intervals.
+Build the frontend with the API URL baked in, then serve `dist` with the local static server.
 
-    Industrial Library: Local reference gallery for aggressive chord shapes.
+```powershell
+cd C:\Users\bryan\aibry\projects\aibry-chordmaster-ui
+npm install
+npm run build
+npm start
+```
 
-    Garage Sync: Automated persistence to high-reliability local hardware.
+Open `http://localhost:3200`.
 
-<div align="center">
-<sub>Built for the AIBRY Collective // Rebar & 808s</sub>
-</div>
+## PM2 Startup
+
+The PM2 config in this repo follows the TaskMaster pattern: Windows runs the UI and API, Fedora keeps PostgreSQL.
+
+Before starting PM2, create the API `.env` in `C:\Users\bryan\aibry\projects\aibry-chordmaster-api`.
+
+```powershell
+cd C:\Users\bryan\aibry\projects\aibry-chordmaster-ui
+$env:VITE_CHORDMASTER_API_URL = 'http://localhost:3002'
+npm run build
+pm2 start ecosystem.config.cjs
+pm2 status
+```
+
+Process names:
+
+- `chordmaster-app` on port `3200`
+- `chordmaster-api` on port `3002`

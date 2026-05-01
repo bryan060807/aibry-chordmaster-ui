@@ -1,43 +1,55 @@
-import React, { useState, useMemo } from 'react';
-import { Search, X, Music } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import ChordDiagram, { CHORD_DB } from './ChordDiagram';
+import React, { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Guitar, Search, X } from 'lucide-react'
+import ChordDiagram, { CHORD_DB } from './ChordDiagram'
 
 interface ChordSearchProps {
-  darkMode?: boolean;
+  darkMode?: boolean
 }
 
 export default function ChordSearch({ darkMode = true }: ChordSearchProps) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('')
 
-  const results = useMemo(() => 
-    query ? Object.keys(CHORD_DB).filter(c => 
-      c.toLowerCase().includes(query.toLowerCase())
-    ) : [], 
-  [query]);
+  const results = useMemo(
+    () =>
+      query
+        ? Object.keys(CHORD_DB).filter((chordName) =>
+            chordName.toLowerCase().includes(query.toLowerCase()),
+          )
+        : [],
+    [query],
+  )
 
-  const handleClose = () => setQuery("");
+  const handleClose = () => setQuery('')
 
   return (
     <div className="relative">
-      <div className="relative group">
-        <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors ${
-          darkMode ? 'text-zinc-500 group-focus-within:text-emerald-500' : 'text-zinc-400 group-focus-within:text-emerald-600'
-        }`} />
-        <input 
-          type="text" 
-          placeholder="Deconstruct chord..." 
-          value={query} 
-          onChange={(e) => setQuery(e.target.value)}
-          className={`border rounded-full py-2 pl-10 pr-10 text-sm outline-none w-40 sm:w-64 focus:w-48 sm:focus:w-80 transition-all focus:ring-2 ${
-            darkMode 
-              ? 'bg-zinc-900 border-zinc-800 text-white focus:border-emerald-500 focus:ring-emerald-500/20' 
-              : 'bg-zinc-100 border-zinc-200 text-zinc-900 focus:border-emerald-600 focus:ring-emerald-600/10'
-          }`} 
+      <div className="group relative">
+        <Search
+          className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors ${
+            darkMode
+              ? 'text-zinc-500 group-focus-within:text-emerald-400'
+              : 'text-zinc-400 group-focus-within:text-emerald-600'
+          }`}
+        />
+        <input
+          type="text"
+          placeholder="Search chord shapes"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className={`w-52 rounded-full border py-2.5 pl-10 pr-10 text-sm outline-none transition-all sm:w-72 sm:focus:w-80 ${
+            darkMode
+              ? 'border-white/10 bg-white/[0.05] text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+              : 'border-zinc-200 bg-zinc-100 text-zinc-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10'
+          }`}
         />
         {query && (
-          <button onClick={handleClose} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-emerald-500 transition-colors">
-            <X size={14}/>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 transition-colors hover:text-emerald-400"
+          >
+            <X size={14} />
           </button>
         )}
       </div>
@@ -45,39 +57,66 @@ export default function ChordSearch({ darkMode = true }: ChordSearchProps) {
       <AnimatePresence>
         {query && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={handleClose} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] md:hidden" />
-            <motion.div 
-              initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
-              className={`fixed inset-x-0 bottom-0 z-[100] md:absolute md:inset-auto md:right-0 md:top-full md:mt-4 border-t md:border rounded-t-[2.5rem] md:rounded-3xl shadow-[0_-20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl w-full md:w-[550px] max-h-[85vh] md:max-h-[600px] overflow-hidden flex flex-col transition-colors duration-500 ${
-                darkMode ? 'bg-zinc-950/98 border-zinc-700' : 'bg-white/98 border-zinc-200'
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={handleClose}
+              className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm md:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 60 }}
+              className={`fixed inset-x-0 bottom-0 z-[100] flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-[2.25rem] border-t shadow-[0_-20px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:absolute md:right-0 md:top-full md:mt-4 md:max-h-[600px] md:w-[560px] md:rounded-[2rem] md:border ${
+                darkMode ? 'border-white/10 bg-zinc-950/95' : 'border-zinc-200 bg-white/95'
               }`}
             >
-              <div className={`flex items-center justify-between p-6 border-b shrink-0 ${darkMode ? 'border-zinc-800' : 'border-zinc-100'}`}>
+              <div
+                className={`flex items-center justify-between border-b px-6 py-5 ${
+                  darkMode ? 'border-white/10' : 'border-zinc-100'
+                }`}
+              >
                 <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${darkMode ? 'bg-emerald-500/10' : 'bg-emerald-500/20'}`}>
-                    <Music className="text-emerald-500 w-5 h-5" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-300">
+                    <Guitar size={20} />
                   </div>
                   <div>
-                    <h2 className={`font-black text-sm uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-zinc-900'}`}>Industrial Library</h2>
-                    <p className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase">{results.length} Shapes Loaded</p>
+                    <h2 className={`text-sm font-semibold uppercase tracking-[0.24em] ${darkMode ? 'text-white' : 'text-zinc-900'}`}>
+                      Chord reference
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {results.length} matching {results.length === 1 ? 'shape' : 'shapes'}
+                    </p>
                   </div>
                 </div>
-                <button onClick={handleClose} className={`p-2 rounded-full transition-colors ${darkMode ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400' : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-500'}`}>
-                  <X size={20} />
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className={`rounded-full p-2 transition-colors ${
+                    darkMode
+                      ? 'bg-white/[0.06] text-zinc-400 hover:bg-white/[0.1] hover:text-white'
+                      : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'
+                  }`}
+                >
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto custom-scrollbar">
+              <div className="overflow-y-auto p-6">
                 {results.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-12 md:pb-0">
-                    {results.map(c => (
-                      <div key={c} className="flex justify-center"><ChordDiagram name={c} size="xl" /></div>
+                  <div className="grid grid-cols-1 gap-5 pb-10 sm:grid-cols-2 md:pb-0">
+                    {results.map((chordName) => (
+                      <div key={chordName} className="flex justify-center">
+                        <ChordDiagram name={chordName} size="xl" />
+                      </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="py-20 text-center">
-                    <Search className="text-zinc-400 mx-auto mb-4" size={32} />
-                    <p className="text-zinc-500 italic">No industrial shapes found for "{query}"</p>
+                  <div className="py-16 text-center text-zinc-400">
+                    <Search className="mx-auto mb-4" size={30} />
+                    <p className="text-base font-medium text-white">No chord shapes found</p>
+                    <p className="mt-2 text-sm text-zinc-400">Try a different chord name such as `G`, `Em7`, or `D/F#`.</p>
                   </div>
                 )}
               </div>
@@ -86,5 +125,5 @@ export default function ChordSearch({ darkMode = true }: ChordSearchProps) {
         )}
       </AnimatePresence>
     </div>
-  );
+  )
 }

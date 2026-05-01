@@ -1,96 +1,113 @@
-import React, { useMemo, useState } from 'react';
-import { Copy, Check, ShieldCheck, GraduationCap } from 'lucide-react';
-import ChordDiagram from './ChordDiagram';
+import React, { useMemo, useState } from 'react'
+import { Check, Copy, GraduationCap, Music2 } from 'lucide-react'
+import ChordDiagram from './ChordDiagram'
 
 interface ChordPanelProps {
-  title: string;
-  content: string;
-  type: 'pro' | 'beg';
-  darkMode: boolean;
+  title: string
+  content: string
+  type: 'pro' | 'beg'
+  darkMode: boolean
+  emptyMessage?: string
 }
 
-export default function ChordPanel({ title, content, type, darkMode }: ChordPanelProps) {
-  const [copied, setCopied] = useState(false);
+const CHORD_PATTERN =
+  /\b[A-G](?:b|#)?(?:maj|min|m|dim|aug|sus|add|no)?(?:[0-9]+)?(?:\([^)]+\))?(?:\/[A-G](?:b|#)?)?\b/g
+
+export default function ChordPanel({
+  title,
+  content,
+  type,
+  darkMode,
+  emptyMessage = 'No chord sheet saved yet.',
+}: ChordPanelProps) {
+  const [copied, setCopied] = useState(false)
+  const trimmedContent = content.trim()
 
   const uniqueChords = useMemo(() => {
-    // Regex now includes '5' to pick up Power Chords (E5, F5, etc)
-    const matches = content.match(/[A-G][b#]?(m|maj|dim|aug|sus|add|7|9|11|13|5)*(\/[A-G][b#]?)?/g) || [];
-    return Array.from(new Set(matches));
-  }, [content]);
+    const matches = trimmedContent.match(CHORD_PATTERN) || []
+    return Array.from(new Set(matches))
+  }, [trimmedContent])
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = async () => {
+    if (!trimmedContent) return
+    await navigator.clipboard.writeText(trimmedContent)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1800)
+  }
 
-  const isPro = type === 'pro';
+  const panelClass = darkMode
+    ? 'border-white/10 bg-zinc-950/70 text-zinc-200'
+    : 'border-zinc-200 bg-white text-zinc-700'
+  const accentClass =
+    type === 'pro'
+      ? 'bg-emerald-500/12 text-emerald-200'
+      : 'bg-amber-500/12 text-amber-200'
+  const label = type === 'pro' ? 'Performance chart' : 'Beginner chart'
 
   return (
-    <div className={`rounded-[2rem] border transition-all duration-500 flex flex-col overflow-hidden ${
-      darkMode 
-        ? 'bg-zinc-900 border-zinc-800 shadow-2xl' 
-        : 'bg-white border-zinc-200 shadow-lg'
-    } print:border-none print:shadow-none print:bg-white`}>
-      
-      <div className={`px-8 py-5 border-b flex items-center justify-between transition-colors ${
-        darkMode ? 'border-zinc-800 bg-zinc-900/50' : 'border-zinc-100 bg-zinc-50/50'
-      } print:hidden`}>
+    <div
+      className={`flex h-full flex-col overflow-hidden rounded-[2rem] border shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition ${panelClass} print:border-none print:shadow-none print:bg-white`}
+    >
+      <div
+        className={`flex items-center justify-between border-b px-6 py-5 ${
+          darkMode ? 'border-white/10 bg-white/[0.02]' : 'border-zinc-100 bg-zinc-50/50'
+        } print:hidden`}
+      >
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${
-            isPro ? 'bg-amber-500/10 text-amber-500' : 'bg-emerald-500/10 text-emerald-500'
-          }`}>
-            {isPro ? <ShieldCheck size={20} /> : <GraduationCap size={20} />}
+          <div className={`rounded-2xl p-2.5 ${accentClass}`}>
+            {type === 'pro' ? <Music2 size={18} /> : <GraduationCap size={18} />}
           </div>
           <div>
-            <h3 className={`font-black tracking-tight uppercase text-sm ${
-              darkMode ? 'text-zinc-100' : 'text-zinc-900'
-            }`}>
-              {title.includes('Industrial') ? 'INDUSTRIAL' : 'MELODIC'} EDITION
+            <h3 className={`text-lg font-semibold tracking-tight ${darkMode ? 'text-white' : 'text-zinc-900'}`}>
+              {title}
             </h3>
-            <div className={`h-0.5 w-full mt-1 rounded-full ${
-              isPro ? 'bg-amber-500' : 'bg-emerald-500'
-            } opacity-50`} />
+            <p className="mt-1 text-xs uppercase tracking-[0.24em] text-zinc-500">{label}</p>
           </div>
         </div>
 
-        <button 
+        <button
+          type="button"
           onClick={handleCopy}
-          className={`group flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all ${
-            darkMode ? 'hover:bg-zinc-800 text-zinc-500' : 'hover:bg-zinc-200 text-zinc-400'
+          disabled={!trimmedContent}
+          className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition ${
+            trimmedContent
+              ? darkMode
+                ? 'border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'
+                : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100'
+              : 'cursor-not-allowed border-white/5 bg-white/[0.02] text-zinc-500'
           }`}
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-            {copied ? 'Copied' : 'Copy'}
-          </span>
-          {copied ? <Check size={18} className="text-emerald-500" /> : <Copy size={18} />}
+          {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+          {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
 
-      <div className="p-8">
-        <div className="flex flex-wrap gap-3 mb-10 pb-6 border-b border-dashed border-zinc-700/30 print:mb-6 print:pb-4">
-          {uniqueChords.map(chord => (
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <div className="flex flex-wrap gap-3 border-b border-dashed border-white/10 pb-5 print:pb-4">
+          {uniqueChords.map((chord) => (
             <ChordDiagram key={chord} name={chord} size="md" />
           ))}
           {uniqueChords.length === 0 && (
-            <p className="text-zinc-500 text-xs italic">Deconstruction yielded zero standard shapes.</p>
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-400">
+              {emptyMessage}
+            </div>
           )}
         </div>
 
-        <div className="relative">
-          <pre className={`font-mono text-sm sm:text-base leading-[2.2] whitespace-pre-wrap transition-colors ${
-            darkMode ? 'text-zinc-300' : 'text-zinc-700'
-          } print:text-black print:text-xs`}>
-            {content}
-          </pre>
+        <div className="flex-1 rounded-[1.5rem] border border-white/8 bg-black/10 p-5">
+          {trimmedContent ? (
+            <pre
+              className={`whitespace-pre-wrap font-mono text-sm leading-7 ${
+                darkMode ? 'text-zinc-200' : 'text-zinc-700'
+              } print:text-xs print:text-black`}
+            >
+              {trimmedContent}
+            </pre>
+          ) : (
+            <p className="text-sm leading-7 text-zinc-400">{emptyMessage}</p>
+          )}
         </div>
       </div>
-
-      <div className="hidden print:block px-8 py-4 border-t border-gray-100 mt-auto text-center">
-        <p className="text-[10px] text-gray-400 font-bold tracking-[0.4em] uppercase">
-          AIBRY CHORDMASTER // REBAR & 808s
-        </p>
-      </div>
     </div>
-  );
+  )
 }

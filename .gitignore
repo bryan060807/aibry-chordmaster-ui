@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.*
 *.env
+!.env.example
 
 # Build output
 dist/
@@ -36,3 +37,6 @@ logs/
 .cache/
 .tmp/
 test.js
+# local smoke/browser artifacts
+chrome-smoke-*.png
+temp-build-*/

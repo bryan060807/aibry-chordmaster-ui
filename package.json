@@ -4,11 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "start": "node static-server.js",
+    "preview": "vite preview --host 0.0.0.0 --port 3200",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
